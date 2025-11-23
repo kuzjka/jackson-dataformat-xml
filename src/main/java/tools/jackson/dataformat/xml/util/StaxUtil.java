@@ -112,6 +112,9 @@ public class StaxUtil
     private static class Base64Mapper {
         public final static Base64Mapper instance = new Base64Mapper();
 
+        private final static byte[] ENCODE_TO_ALPHABET = Base64Variants.MIME_NO_LINEFEEDS
+                .decode("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/");
+
         private final Map<String, org.codehaus.stax2.typed.Base64Variant> j2stax2
             = new HashMap<>();
         {
@@ -129,10 +132,9 @@ public class StaxUtil
         public org.codehaus.stax2.typed.Base64Variant map(Base64Variant j64b) {
             org.codehaus.stax2.typed.Base64Variant result = j2stax2.get(j64b.getName());
             if (result == null) {
-                // 13-May-2020, tatu: in unexpected case of no match, default to what Stax2
-                //    considers default, not Jackson: this for backwards compatibility with
-                //    Jackson 2.11 and earlier
-                result = org.codehaus.stax2.typed.Base64Variants.getDefaultVariant();
+                String alphabet = j64b.encode(ENCODE_TO_ALPHABET).replaceAll("\\\\n", "");
+                result = new org.codehaus.stax2.typed.Base64Variant(j64b.getName(),
+                        alphabet, j64b.usesPadding(), j64b.getPaddingChar(), j64b.getMaxLineLength());
             }
             return result;
         }

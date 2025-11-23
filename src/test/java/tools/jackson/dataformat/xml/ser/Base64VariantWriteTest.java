@@ -33,6 +33,10 @@ public class Base64VariantWriteTest extends XmlTestUtil
         }
     }
 
+    private final static Base64Variant CUSTOM_VARIANT =
+            new Base64Variant(Base64Variants.MODIFIED_FOR_URL, "CUSTOM VARIANT", true, '!', 56)
+                    .withPaddingRequired();
+
     private final static String XML_MIME_NO_LINEFEEDS =
 "YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY3ODkwYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY3ODkwWA==";
 
@@ -44,6 +48,9 @@ public class Base64VariantWriteTest extends XmlTestUtil
     private final static String XML_PEM =
 "YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY3ODkwYWJjZGVmZ2hpamts\n"
 +"bW5vcHFyc3R1dnd4eXoxMjM0NTY3ODkwWA==";
+    private final static String XML_CUSTOM =
+"YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY3ODkwYWJjZGVm\n"
++"Z2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY3ODkwWA!!";
 
     private final XmlMapper MAPPER = newMapper();
 
@@ -55,6 +62,9 @@ public class Base64VariantWriteTest extends XmlTestUtil
         _testBinaryVariants(Base64Variants.MIME_NO_LINEFEEDS, XML_MIME_NO_LINEFEEDS, false);
         _testBinaryVariants(Base64Variants.MODIFIED_FOR_URL, XML_MOD_FOR_URL, false);
         _testBinaryVariants(Base64Variants.PEM, XML_PEM, false);
+
+        // check custom variant is mapped
+        _testBinaryVariants(CUSTOM_VARIANT, XML_CUSTOM, false);
 
         // default pre-2.12 was "MIME", despite Jackson/json default of "MIME_NO_LINEFEEDS,
         // so kept the same for 2.12 by changing XMLMapper defaults
@@ -69,6 +79,9 @@ public class Base64VariantWriteTest extends XmlTestUtil
         _testBinaryVariants(Base64Variants.MIME_NO_LINEFEEDS, XML_MIME_NO_LINEFEEDS, true);
         _testBinaryVariants(Base64Variants.MODIFIED_FOR_URL, XML_MOD_FOR_URL, true);
         _testBinaryVariants(Base64Variants.PEM, XML_PEM, true);
+
+        // check custom variant is mapped
+        _testBinaryVariants(CUSTOM_VARIANT, XML_CUSTOM, true);
 
         // default pre-2.12 was "MIME", despite Jackson/json default of "MIME_NO_LINEFEEDS,
         // so kept the same for 2.12 by changing XMLMapper defaults
